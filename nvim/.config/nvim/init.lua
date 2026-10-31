@@ -27,10 +27,7 @@ vim.opt.vb = true
 vim.opt.termguicolors = true
 vim.opt.diffopt:append("iwhite")
 vim.opt.diffopt:append("algorithm:histogram")
-vim.opt.colorcolumn = "80"
-vim.api.nvim_create_autocmd("Filetype", { pattern = "rust", command = "set colorcolumn=100" })
--- vim.api.nvim_create_autocmd("Filetype", { pattern = "python", command = "set colorcolumn=112" })
-vim.opt.listchars = "tab:^ ,nbsp:¬,extends:»,precedes:«,trail:█,space:·"
+vim.opt.listchars = "tab:^ ,nbsp:¬,extends:»,precedes:«,trail:█"
 vim.opt.list = false
 -- disable format-on-save from `ziglang/zig.vim`
 vim.g.zig_fmt_parse_errors = 0
@@ -126,9 +123,9 @@ vim.api.nvim_create_autocmd("FileType", {
   callback = function()
     -- enable whitespace visualization (spaces as dots) for specific file types
     vim.opt_local.list = true
-    -- highlight trailing whitespace as red blocks for specific file types only
+    -- highlight trailing whitespace as solid blocks for specific file types only
+    -- (`TrailingWhitespace` colors are set by the colorscheme config below)
     vim.schedule(function()
-      vim.api.nvim_set_hl(0, "TrailingWhitespace", { bg = "#f43841", fg = "#f43841" })
       vim.fn.matchadd("TrailingWhitespace", [[\s\+$]], 120)
     end)
   end,
@@ -158,15 +155,12 @@ vim.api.nvim_create_autocmd("Filetype", {
     vim.opt_local.linebreak = true
     vim.opt_local.breakindent = true
     vim.opt_local.textwidth = 0
-    vim.opt_local.colorcolumn = "80"
-    vim.opt_local.spell = true
   end,
 })
 -- set line length limit for Python files
 vim.api.nvim_create_autocmd("FileType", {
   pattern = "python",
   callback = function()
-    vim.opt_local.colorcolumn = "113"
     vim.opt_local.textwidth = 0 -- Disable automatic line breaks
     vim.opt_local.foldmethod = "manual"
     -- Only enable line breaks for comments
@@ -299,35 +293,110 @@ require("lazy").setup({
     lazy = false,    -- load at start
     priority = 1000, -- load first
     config = function()
-      vim.cmd([[colorscheme base16-gruvbox-dark-hard]])
-      vim.o.background = "dark"
-      -- Make comments more prominent
-      local bools = vim.api.nvim_get_hl(0, { name = "Boolean" })
-      vim.api.nvim_set_hl(0, "Comment", bools)
-      -- Make it clearly visible which argument we're at
-      local marked = vim.api.nvim_get_hl(0, { name = "PMenu" })
-      vim.api.nvim_set_hl(
-        0,
-        "LspSignatureActiveParameter",
-        { fg = marked.fg, bg = marked.bg, ctermfg = marked.ctermfg, ctermbg = marked.ctermbg, bold = true }
-      )
+      -- base16 colors used by the custom highlights below, per scheme; the light
+      -- scheme lives in `colors/`, a copy of tinted-vim's template with only the
+      -- palette swapped
+      local palettes = {
+        dark = { -- ghostty/.config/ghostty/themes/kanagawa-dragon
+          scheme = "base16-kanagawa-dragon", -- from tinted-vim
+          base01 = "#282727", base04 = "#737c73", base09 = "#b6927b",
+          base0A = "#c4b28a", base0D = "#8ba4b0",
+          -- semantic accents: diffs / errors / warnings / info
+          red = "#c4746e", green = "#8a9a7b", yellow = "#c4b28a", blue = "#8ba4b0",
+          -- kanagawa.nvim's winter{Green,Red,Blue,Yellow}
+          diff_add = "#2b3328", diff_delete = "#43242b", diff_change = "#252535", diff_text = "#49443c",
+        },
+        light = { -- ghostty/.config/ghostty/themes/zenbones-light
+          scheme = "base16-zenbones-light", -- colors/base16-zenbones-light.vim
+          base01 = "#e1d9d5", base04 = "#6e6763", base09 = "#944927",
+          base0A = "#803d1c", base0D = "#286486",
+          -- semantic accents: diffs / errors / warnings / info
+          red = "#a8334c", green = "#4f6c31", yellow = "#944927", blue = "#286486",
+          diff_add = "#d3d6ca", diff_delete = "#e5d1d4", diff_change = "#d8dde0", diff_text = "#b8c7cf",
+        },
+      }
 
-      vim.api.nvim_set_hl(0, "Whitespace", { fg = "#3c3836", blend = 95 }) -- Subtle for normal spaces (gruvbox bg1)
-      vim.api.nvim_set_hl(0, "TrailingWhitespace", { bg = "#fb4934" })     -- Red background for trailing spaces
-      -- Comment keywords highlighting (from wincent/base16-nvim)
-      vim.api.nvim_set_hl(0, "Todo", { fg = "#fabd2f", bg = "#3c3836" })
-      vim.api.nvim_set_hl(0, "@comment.todo", { fg = "#8ec07c", italic = true })
-      vim.api.nvim_set_hl(0, "@comment.note", { fg = "#83a598", italic = true })
-      vim.api.nvim_set_hl(0, "@comment.warning", { fg = "#fe8019", italic = true })
-      vim.api.nvim_set_hl(0, "@comment.error", { fg = "#fb4934", italic = true })
-      vim.api.nvim_set_hl(0, "CommentError", { fg = "#fb4934", bg = "#3c3836" })
+      local function apply_theme()
+        local p = palettes[vim.o.background] or palettes.dark
+        if vim.g.colors_name ~= p.scheme then
+          vim.cmd.colorscheme(p.scheme)
+        end
+        -- Make comments more prominent
+        local bools = vim.api.nvim_get_hl(0, { name = "Boolean" })
+        vim.api.nvim_set_hl(0, "Comment", bools)
+        -- Make it clearly visible which argument we're at
+        local marked = vim.api.nvim_get_hl(0, { name = "PMenu" })
+        vim.api.nvim_set_hl(
+          0,
+          "LspSignatureActiveParameter",
+          { fg = marked.fg, bg = marked.bg, ctermfg = marked.ctermfg, ctermbg = marked.ctermbg, bold = true }
+        )
+
+        vim.api.nvim_set_hl(0, "Whitespace", { fg = p.base01, blend = 95 }) -- Subtle for normal spaces
+        vim.api.nvim_set_hl(0, "TrailingWhitespace", { bg = p.red, fg = p.red })
+        -- Comment keywords highlighting (from wincent/base16-nvim)
+        vim.api.nvim_set_hl(0, "Todo", { fg = p.base0A, bg = p.base01 })
+        vim.api.nvim_set_hl(0, "@comment.todo", { fg = p.green, italic = true })
+        vim.api.nvim_set_hl(0, "@comment.note", { fg = p.base0D, italic = true })
+        vim.api.nvim_set_hl(0, "@comment.warning", { fg = p.yellow, italic = true })
+        vim.api.nvim_set_hl(0, "@comment.error", { fg = p.red, italic = true })
+        vim.api.nvim_set_hl(0, "CommentError", { fg = p.red, bg = p.base01 })
+
+        -- Syntax accents come from the scheme; semantic colors for diffs, errors, warnings
+        local set = vim.api.nvim_set_hl
+        -- diffs (`diff`/`git` buffers link `diffAdded` & co. to the `Git*Sign` groups)
+        set(0, "Added", { fg = p.green })
+        set(0, "Removed", { fg = p.red })
+        set(0, "Changed", { fg = p.yellow })
+        set(0, "GitAddSign", { fg = p.green })
+        set(0, "GitDeleteSign", { fg = p.red })
+        set(0, "GitChangeSign", { fg = p.yellow })
+        set(0, "GitChangeDeleteSign", { fg = p.red })
+        set(0, "DiffAdd", { bg = p.diff_add })
+        set(0, "DiffDelete", { fg = p.red, bg = p.diff_delete })
+        set(0, "DiffChange", { bg = p.diff_change })
+        set(0, "DiffText", { bg = p.diff_text })
+        -- errors & warnings (diagnostic signs / virtual text link to these)
+        set(0, "Error", { fg = p.red, bold = true })
+        set(0, "ErrorMsg", { fg = p.red })
+        set(0, "WarningMsg", { fg = p.yellow })
+        set(0, "DiagnosticError", { fg = p.red })
+        set(0, "DiagnosticWarn", { fg = p.yellow })
+        set(0, "DiagnosticInfo", { fg = p.blue })
+        set(0, "DiagnosticHint", { fg = p.base04 })
+        set(0, "DiagnosticFloatingInfo", { fg = p.blue, bg = p.base01 })
+        set(0, "DiagnosticFloatingHint", { fg = p.base04, bg = p.base01 })
+        set(0, "DiagnosticUnderlineError", { undercurl = true, sp = p.red })
+        set(0, "DiagnosticUnderlineWarn", { undercurl = true, sp = p.yellow })
+        set(0, "DiagnosticFloatingError", { fg = p.red, bg = p.base01 })
+        set(0, "DiagnosticFloatingWarn", { fg = p.yellow, bg = p.base01 })
+        set(0, "SpellBad", { undercurl = true, sp = p.red })
+        -- `:terminal` should match Ghostty's red / green / yellow
+        vim.g.terminal_color_1 = p.red
+        vim.g.terminal_color_2 = p.green
+        vim.g.terminal_color_3 = p.yellow
+        vim.g.terminal_color_4 = p.blue
+        -- Custom highlight for SAFETY keyword (common in Rust)
+        vim.api.nvim_set_hl(0, "CommentSafety", { fg = p.base0D, italic = true })
+        vim.api.nvim_set_hl(0, "CursorLineNr", { fg = p.base0A }) -- current line number
+      end
+
+      -- `background` is detected from the terminal (Ghostty follows the macOS
+      -- appearance), so re-apply whenever it is detected or changes; `OptionSet`
+      -- is not triggered during startup, hence `VimEnter` too
+      apply_theme()
+      vim.api.nvim_create_autocmd("VimEnter", { callback = apply_theme })
+      vim.api.nvim_create_autocmd("OptionSet", {
+        pattern = "background",
+        callback = function()
+          apply_theme()
+        end,
+      })
+
       vim.fn.matchadd("CommentError", "\\<ERROR\\>")
-      -- Custom highlight for SAFETY keyword (common in Rust)
-      vim.api.nvim_set_hl(0, "CommentSafety", { fg = "#83a598", italic = true })
       vim.fn.matchadd("CommentSafety", "\\<SAFETY\\>")
       -- Enable cursorline for CursorLineNr highlighting to work
       vim.opt.cursorline = true
-      vim.api.nvim_set_hl(0, "CursorLineNr", { fg = "#fabd2f" }) -- Yellow for current line number
     end,
   },
   -- lazygit

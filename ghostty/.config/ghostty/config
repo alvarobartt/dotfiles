@@ -1,4 +1,4 @@
-theme = gruvbox-dark-hard
+theme = light:zenbones-light,dark:kanagawa-dragon
 
 shell-integration = fish
 # Forward COLORTERM/TERM_PROGRAM and install xterm-ghostty terminfo on SSH remotes
@@ -11,10 +11,12 @@ window-padding-y = 10,0
 window-padding-balance = true
 
 font-family = Berkeley Mono
-font-style = SemiLight ExtraCondensed
-font-style-bold = Medium ExtraCondensed
-font-style-italic = SemiLight ExtraCondensed Oblique
-font-style-bold-italic = Medium ExtraCondensed Oblique
+font-style = Regular
+font-style-bold = Bold
+font-style-italic = Regular
+font-style-bold-italic = Bold
+# never fake-slant the upright faces used above for italics
+font-synthetic-style = bold,no-italic,no-bold-italic
 font-size = 18.0
 
 # Kitty graphics protocol image storage per screen, in bytes (0 disables images)
