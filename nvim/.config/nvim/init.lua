@@ -29,6 +29,7 @@ vim.opt.diffopt:append("iwhite")
 vim.opt.diffopt:append("algorithm:histogram")
 vim.opt.listchars = "tab:^ ,nbsp:¬,extends:»,precedes:«,trail:█"
 vim.opt.list = false
+require("splash").setup()
 -- disable format-on-save from `ziglang/zig.vim`
 vim.g.zig_fmt_parse_errors = 0
 vim.g.zig_fmt_autosave = 0
