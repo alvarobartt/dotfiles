@@ -1,0 +1,28 @@
+# Tokyo City Light, from tinted-theming/tinted-terminal (base16-tokyo-city-light)
+# with the 16 ANSI colors in the conventional order (dark black, light white,
+# amber yellow) and without overriding the 256-color cube (16-21)
+palette = 0=#343b59
+palette = 1=#8c4351
+palette = 2=#485e30
+palette = 3=#965027
+palette = 4=#34548a
+palette = 5=#5a4a78
+palette = 6=#4c505e
+palette = 7=#9699a3
+palette = 8=#6e7280
+palette = 9=#8c4351
+palette = 10=#485e30
+palette = 11=#965027
+palette = 12=#34548a
+palette = 13=#5a4a78
+palette = 14=#4c505e
+palette = 15=#c4c6cd
+
+background = #fbfbfd
+foreground = #343b59
+
+cursor-color = #343b59
+cursor-text = #fbfbfd
+
+selection-background = #edeff6
+selection-foreground = #171d23

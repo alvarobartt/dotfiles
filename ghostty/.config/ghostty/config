@@ -1,4 +1,4 @@
-theme = light:zenbones-light,dark:kanagawa-dragon
+theme = light:tokyo-city-light,dark:gruvbox-dark-hard
 
 shell-integration = fish
 # Forward COLORTERM/TERM_PROGRAM and install xterm-ghostty terminfo on SSH remotes
@@ -12,9 +12,9 @@ window-padding-balance = true
 
 font-family = Berkeley Mono
 font-style = Regular
-font-style-bold = Bold
+font-style-bold = SemiBold
 font-style-italic = Regular
-font-style-bold-italic = Bold
+font-style-bold-italic = SemiBold
 # never fake-slant the upright faces used above for italics
 font-synthetic-style = bold,no-italic,no-bold-italic
 font-size = 18.0

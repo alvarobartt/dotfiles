@@ -294,37 +294,42 @@ require("lazy").setup({
     lazy = false,    -- load at start
     priority = 1000, -- load first
     config = function()
-      -- base16 colors used by the custom highlights below, per scheme; the light
-      -- scheme lives in `colors/`, a copy of tinted-vim's template with only the
-      -- palette swapped
+      -- base16 colors used by the custom highlights below, per scheme (both
+      -- schemes come with tinted-vim)
       local palettes = {
-        dark = { -- ghostty/.config/ghostty/themes/kanagawa-dragon
-          scheme = "base16-kanagawa-dragon", -- from tinted-vim
-          base01 = "#282727", base04 = "#737c73", base09 = "#b6927b",
-          base0A = "#c4b28a", base0D = "#8ba4b0",
+        dark = { -- ghostty/.config/ghostty/themes/gruvbox-dark-hard
+          scheme = "base16-gruvbox-dark-hard", -- from tinted-vim
+          base01 = "#3c3836", base04 = "#bdae93", base09 = "#fe8019",
+          base0A = "#fabd2f", base0D = "#83a598",
           -- semantic accents: diffs / errors / warnings / info
-          red = "#c4746e", green = "#8a9a7b", yellow = "#c4b28a", blue = "#8ba4b0",
-          -- kanagawa.nvim's winter{Green,Red,Blue,Yellow}
-          diff_add = "#2b3328", diff_delete = "#43242b", diff_change = "#252535", diff_text = "#49443c",
+          red = "#fb4934", green = "#b8bb26", yellow = "#fabd2f", blue = "#83a598",
+          diff_add = "#393c22", diff_delete = "#452724", diff_change = "#2c3433", diff_text = "#544724",
         },
-        light = { -- ghostty/.config/ghostty/themes/zenbones-light
-          scheme = "base16-zenbones-light", -- colors/base16-zenbones-light.vim
-          base01 = "#e1d9d5", base04 = "#6e6763", base09 = "#944927",
-          base0A = "#803d1c", base0D = "#286486",
+        light = { -- ghostty/.config/ghostty/themes/tokyo-city-light
+          scheme = "base16-tokyo-city-light", -- from tinted-vim
+          base01 = "#f6f6f8", base04 = "#4c505e", base09 = "#965027",
+          base0A = "#4c505e", base0D = "#34548a",
+          comment = "#6e7280", -- grey, a bit darker than the scheme's for contrast
           -- semantic accents: diffs / errors / warnings / info
-          red = "#a8334c", green = "#4f6c31", yellow = "#944927", blue = "#286486",
-          diff_add = "#d3d6ca", diff_delete = "#e5d1d4", diff_change = "#d8dde0", diff_text = "#b8c7cf",
+          red = "#8c4351", green = "#485e30", yellow = "#965027", blue = "#34548a",
+          diff_add = "#e2e5e0", diff_delete = "#eee5e8", diff_change = "#ebeef4", diff_text = "#d3dae6",
         },
       }
+
+      vim.g.tinted_italic = 0
 
       local function apply_theme()
         local p = palettes[vim.o.background] or palettes.dark
         if vim.g.colors_name ~= p.scheme then
           vim.cmd.colorscheme(p.scheme)
         end
-        -- Make comments more prominent
-        local bools = vim.api.nvim_get_hl(0, { name = "Boolean" })
-        vim.api.nvim_set_hl(0, "Comment", bools)
+        -- Make comments more prominent, unless the palette has its own color for them
+        if p.comment then
+          vim.api.nvim_set_hl(0, "Comment", { fg = p.comment })
+        else
+          local bools = vim.api.nvim_get_hl(0, { name = "Boolean" })
+          vim.api.nvim_set_hl(0, "Comment", bools)
+        end
         -- Make it clearly visible which argument we're at
         local marked = vim.api.nvim_get_hl(0, { name = "PMenu" })
         vim.api.nvim_set_hl(
@@ -337,10 +342,10 @@ require("lazy").setup({
         vim.api.nvim_set_hl(0, "TrailingWhitespace", { bg = p.red, fg = p.red })
         -- Comment keywords highlighting (from wincent/base16-nvim)
         vim.api.nvim_set_hl(0, "Todo", { fg = p.base0A, bg = p.base01 })
-        vim.api.nvim_set_hl(0, "@comment.todo", { fg = p.green, italic = true })
-        vim.api.nvim_set_hl(0, "@comment.note", { fg = p.base0D, italic = true })
-        vim.api.nvim_set_hl(0, "@comment.warning", { fg = p.yellow, italic = true })
-        vim.api.nvim_set_hl(0, "@comment.error", { fg = p.red, italic = true })
+        vim.api.nvim_set_hl(0, "@comment.todo", { fg = p.green })
+        vim.api.nvim_set_hl(0, "@comment.note", { fg = p.base0D })
+        vim.api.nvim_set_hl(0, "@comment.warning", { fg = p.yellow })
+        vim.api.nvim_set_hl(0, "@comment.error", { fg = p.red })
         vim.api.nvim_set_hl(0, "CommentError", { fg = p.red, bg = p.base01 })
 
         -- Syntax accents come from the scheme; semantic colors for diffs, errors, warnings
@@ -378,8 +383,9 @@ require("lazy").setup({
         vim.g.terminal_color_3 = p.yellow
         vim.g.terminal_color_4 = p.blue
         -- Custom highlight for SAFETY keyword (common in Rust)
-        vim.api.nvim_set_hl(0, "CommentSafety", { fg = p.base0D, italic = true })
+        vim.api.nvim_set_hl(0, "CommentSafety", { fg = p.base0D })
         vim.api.nvim_set_hl(0, "CursorLineNr", { fg = p.base0A }) -- current line number
+        vim.api.nvim_set_hl(0, "@markup.italic", {})
       end
 
       -- `background` is detected from the terminal (Ghostty follows the macOS
