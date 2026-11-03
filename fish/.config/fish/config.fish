@@ -85,3 +85,8 @@ set -gx XDG_CONFIG_HOME "$HOME/.config"
 
 # opencode
 fish_add_path /Users/alvarobartt/.opencode/bin
+
+# ghostty cli (only exposed inside the app bundle on macOS)
+if test -d /Applications/Ghostty.app/Contents/MacOS
+    fish_add_path /Applications/Ghostty.app/Contents/MacOS
+end
